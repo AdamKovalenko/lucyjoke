@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="he" dir="rtl">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>לוסי היא פרה?</title>
 
 <style>
@@ -76,12 +76,17 @@ h1{
   position:fixed;
   inset:0;
   padding:14px;
+  padding-bottom: calc(14px + env(safe-area-inset-bottom));
   box-sizing:border-box;
+
   align-items:center;
-  justify-content:center;
+  justify-content:flex-start;
   flex-direction:column;
   gap:16px;
   text-align:center;
+
+  overflow-y:auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .caption{
@@ -89,6 +94,7 @@ h1{
   font-weight:700;
 }
 
+/* ===== גלריה ===== */
 .gallery{
   width:100%;
   max-width:900px;
@@ -97,30 +103,34 @@ h1{
   gap:12px;
 }
 
+/* תמונות – לא נחתכות */
 .gallery img{
   width:100%;
-  height:180px;
-  object-fit:cover;
+  height:auto;
+  max-height:32vh;
+  object-fit:contain;
   border-radius:16px;
   box-shadow:0 12px 40px rgba(0,0,0,0.6);
 }
 
+/* כפתור חזרה */
 #backBtn{
   background:#60a5fa;
   color:#07111f;
   padding:14px 26px;
   border-radius:16px;
+  margin-bottom: 10px;
 }
 
-/* ===== התאמות למסכים ממש קטנים ===== */
-@media (max-width: 360px){
+/* מסכים קטנים מאוד */
+@media (max-width:360px){
   .btn{
     min-width:100px;
     font-size:16px;
     padding:14px 22px;
   }
   .gallery img{
-    height:150px;
+    max-height:28vh;
   }
 }
 </style>
@@ -132,6 +142,7 @@ h1{
 <div class="center" id="questionScreen">
   <div class="panel">
     <h1>האם לוסי היא פרה?</h1>
+
     <div class="btn-row">
       <button class="btn" id="yesBtn">כן</button>
       <button class="btn" id="noBtn">לא</button>
@@ -167,10 +178,12 @@ const resultScreen = document.getElementById("resultScreen");
 let escaped = false;
 const DANGER_PX = 120;
 
+/* רנדום */
 function rand(min, max){
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
+/* מעבר ל־fixed */
 function toFixed(){
   if (escaped) return;
   const r = noBtn.getBoundingClientRect();
@@ -181,45 +194,45 @@ function toFixed(){
   escaped = true;
 }
 
+/* בריחה לכל המסך */
 function moveAnywhere(){
   const r = noBtn.getBoundingClientRect();
   const pad = 12;
   const maxX = window.innerWidth  - r.width  - pad;
   const maxY = window.innerHeight - r.height - pad;
+
   noBtn.style.left = rand(pad, maxX) + "px";
   noBtn.style.top  = rand(pad, maxY) + "px";
 }
 
-/* ===== Desktop (עכבר) ===== */
+/* מחשב */
 document.addEventListener("mousemove", e => {
   if (resultScreen.style.display === "flex") return;
   const r = noBtn.getBoundingClientRect();
   const cx = (r.left + r.right)/2;
   const cy = (r.top + r.bottom)/2;
   if (Math.hypot(e.clientX-cx, e.clientY-cy) < DANGER_PX){
-    toFixed(); moveAnywhere();
+    toFixed();
+    moveAnywhere();
   }
 });
 
-/* ===== Mobile (מגע) ===== */
+/* מובייל */
 noBtn.addEventListener("touchstart", e => {
   e.preventDefault();
-  toFixed(); moveAnywhere();
+  toFixed();
+  moveAnywhere();
 },{passive:false});
 
-noBtn.addEventListener("mouseenter", () => {
-  toFixed(); moveAnywhere();
-});
-
-/* ===== כן ===== */
+/* כן */
 yesBtn.onclick = () => {
   questionScreen.style.display="none";
   resultScreen.style.display="flex";
-  cowSound.currentTime=0;
+  cowSound.currentTime = 0;
   cowSound.play().catch(()=>{});
 };
 
-/* ===== חזרה ===== */
+/* חזרה */
 backBtn.onclick = () => {
   resultScreen.style.display="none";
   questionScreen.style.display="flex";
